@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Rebuilt Self Publisher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f1a;--surface:#1a1a2e;--surface2:#1e1e35;--surface3:#252540;
+  --border:#2a2a4a;--border2:#333360;--text:#e8e8f0;--text2:#9090b0;--text3:#5a5a7a;
+  --accent:#7c6ef5;--accent2:#5a4fd4;
+  --tiktok:#ff2d78;--instagram:#a855f7;--youtube:#ef4444;--facebook:#3b82f6;
+  --success:#22c55e;--warning:#f59e0b;--radius:10px;--radius-sm:6px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+#app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-size:13px;font-weight:600;line-height:1.4}
+.sidebar-logo span{font-size:11px;color:var(--text3)}
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent);background:rgba(124,110,245,0.08);border-left-color:var(--accent)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.new-post-btn{margin:12px 16px;background:var(--accent);color:#fff;border:none;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;width:calc(100% - 32px);font-family:'Inter',sans-serif}
+.new-post-btn:hover{background:var(--accent2)}
+.platform-status{padding:16px 20px;border-top:1px solid var(--border)}
+.ps-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.plat-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.plat-name{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.plat-dot{width:6px;height:6px;border-radius:50%}
+.status-badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.status-on{background:rgba(34,197,94,0.15);color:#22c55e}
+.setup-btn{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif}
+.setup-btn:hover{color:var(--text);border-color:var(--accent)}
+.main{flex:1;overflow-y:auto}
+.screen{display:none;padding:28px 32px;max-width:1000px}
+.screen.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:600;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--text2)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:600;line-height:1}
+.stat-sub{font-size:12px;color:var(--text2);margin-top:6px}
+.section-title{font-size:13px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:14px}
+.post-list{display:flex;flex-direction:column;gap:10px}
+.post-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color 0.15s}
+.post-card:hover{border-color:var(--border2)}
+.post-thumb{width:48px;height:48px;border-radius:6px;background:var(--surface3);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:20px;overflow:hidden}
+.post-thumb img{width:100%;height:100%;object-fit:cover}
+.post-info{flex:1;min-width:0}
+.post-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.post-meta{font-size:12px;color:var(--text2)}
+.platform-pills{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.pill-tiktok{background:rgba(255,45,120,0.15);color:var(--tiktok)}
+.pill-instagram{background:rgba(168,85,247,0.15);color:var(--instagram)}
+.pill-youtube{background:rgba(239,68,68,0.15);color:var(--youtube)}
+.pill-facebook{background:rgba(59,130,246,0.15);color:var(--facebook)}
+.post-time{font-size:12px;color:var(--text3);flex-shrink:0}
+.empty-state{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-text{font-size:14px;color:var(--text2);margin-bottom:6px}
+.np-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;margin-bottom:16px}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.15s;background:var(--surface2)}
+.upload-zone:hover{border-color:var(--accent);background:rgba(124,110,245,0.05)}
+.upload-icon{font-size:30px;margin-bottom:10px;color:var(--text3)}
+.upload-text{font-size:13px;color:var(--text2);margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--text3)}
+.upload-btn{background:var(--surface3);border:1px solid var(--border2);color:var(--text2);padding:7px 16px;border-radius:var(--radius-sm);font-size:12px;cursor:pointer;margin-top:10px;font-family:'Inter',sans-serif}
+label{display:block;font-size:12px;color:var(--text2);margin-bottom:6px;margin-top:14px}
+label:first-child{margin-top:0}
+textarea,input[type=text],input[type=date],input[type=time]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);padding:9px 12px;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color 0.15s;resize:vertical}
+textarea:focus,input:focus{border-color:var(--accent)}
+textarea::placeholder,input::placeholder{color:var(--text3)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin:12px 0 10px}
+.toggle-label{font-size:12px;color:var(--text2)}
+.toggle{position:relative;width:36px;height:20px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:var(--surface3);border-radius:20px;transition:0.2s;border:1px solid var(--border2)}
+.toggle input:checked+.toggle-slider{background:var(--accent)}
+.toggle-slider:before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:#fff;border-radius:50%;transition:0.2s}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px)}
+.plat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plat-tog{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.15s;user-select:none}
+.plat-tog.sel-tiktok{border-color:var(--tiktok);background:rgba(255,45,120,0.08)}
+.plat-tog.sel-instagram{border-color:var(--instagram);background:rgba(168,85,247,0.08)}
+.plat-tog.sel-youtube{border-color:var(--youtube);background:rgba(239,68,68,0.08)}
+.plat-tog.sel-facebook{border-color:var(--facebook);background:rgba(59,130,246,0.08)}
+.plat-tog-name{font-size:12px;font-weight:500;color:var(--text2);flex:1}
+.plat-tog.sel-tiktok .plat-tog-name{color:var(--tiktok)}
+.plat-tog.sel-instagram .plat-tog-name{color:var(--instagram)}
+.plat-tog.sel-youtube .plat-tog-name{color:var(--youtube)}
+.plat-tog.sel-facebook .plat-tog-name{color:var(--facebook)}
+.plat-chk{width:16px;height:16px;border-radius:4px;border:1px solid var(--border2);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.plat-tog.sel-tiktok .plat-chk{background:var(--tiktok);border-color:var(--tiktok);color:#fff}
+.plat-tog.sel-instagram .plat-chk{background:var(--instagram);border-color:var(--instagram);color:#fff}
+.plat-tog.sel-youtube .plat-chk{background:var(--youtube);border-color:var(--youtube);color:#fff}
+.plat-tog.sel-facebook .plat-chk{background:var(--facebook);border-color:var(--facebook);color:#fff}
+.time-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.time-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}
+.time-plat{font-size:11px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.time-input{background:transparent;border:none;color:var(--text);font-size:13px;width:100%;outline:none;font-family:'Inter',sans-serif}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:11px 24px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;width:100%;margin-top:16px;font-family:'Inter',sans-serif;transition:background 0.15s}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:disabled{opacity:0.4;cursor:default}
+.btn-secondary{background:transparent;color:var(--text2);border:1px solid var(--border2);padding:8px 16px;border-radius:var(--radius-sm);font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s}
+.btn-secondary:hover{color:var(--text);border-color:var(--text2)}
+.video-preview{border-radius:var(--radius);overflow:hidden;margin-bottom:12px;background:var(--surface3)}
+.video-preview video{width:100%;max-height:220px;display:block}
+.send-status{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:12px;display:none}
+.send-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:12px}
+.sbadge{font-size:10px;padding:2px 8px;border-radius:20px}
+.sb-sending{background:rgba(245,158,11,0.15);color:var(--warning)}
+.sb-sent{background:rgba(34,197,94,0.15);color:var(--success)}
+.sb-error{background:rgba(239,68,68,0.15);color:#ef4444}
+.cal-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.cal-nav{display:flex;align-items:center;gap:10px}
+.cal-nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--text2);padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif}
+.cal-nav-btn:hover{color:var(--text);border-color:var(--border2)}
+.cal-month{font-size:16px;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.cal-header{background:var(--surface2);padding:10px 6px;text-align:center;font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+.cal-day{background:var(--surface);min-height:88px;padding:8px 6px;cursor:pointer;transition:background 0.1s}
+.cal-day:hover{background:var(--surface2)}
+.cal-day.other-month{opacity:0.3}
+.cal-day.today .day-num{background:var(--accent);color:#fff;border-radius:20px}
+.day-num{font-size:12px;color:var(--text2);margin-bottom:4px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.cal-event{font-size:10px;padding:2px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cal-event-tiktok{background:rgba(255,45,120,0.25);color:var(--tiktok)}
+.cal-event-instagram{background:rgba(168,85,247,0.25);color:var(--instagram)}
+.cal-event-youtube{background:rgba(239,68,68,0.25);color:var(--youtube)}
+.cal-event-facebook{background:rgba(59,130,246,0.25);color:var(--facebook)}
+.legend{display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:2px}
+.filter-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s}
+.filter-btn.active,.filter-btn:hover{background:var(--surface3);color:var(--text);border-color:var(--border2)}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.lib-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.15s}
+.lib-card:hover{border-color:var(--border2)}
+.lib-thumb{width:100%;height:120px;background:var(--surface3);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:32px;position:relative;overflow:hidden}
+.lib-thumb img{width:100%;height:100%;object-fit:cover}
+.lib-badge{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.badge-published{background:rgba(34,197,94,0.2);color:#22c55e}
+.badge-scheduled{background:rgba(124,110,245,0.2);color:#7c6ef5}
+.badge-draft{background:rgba(90,90,122,0.3);color:var(--text2)}
+.lib-info{padding:12px}
+.lib-title{font-size:13px;font-weight:500;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-date{font-size:11px;color:var(--text3);margin-bottom:8px}
+.lib-actions{display:flex;gap:6px}
+.lib-btn{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text2);padding:6px 8px;border-radius:var(--radius-sm);font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;text-align:center;transition:all 0.15s}
+.lib-btn:hover{color:var(--text);border-color:var(--border2)}
+.lib-btn.republish{color:var(--accent);border-color:rgba(124,110,245,0.3)}
+.lib-btn.republish:hover{background:rgba(124,110,245,0.1)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1}
+.modal-close:hover{color:var(--text)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;color:var(--text);z-index:200;transition:all 0.3s;box-shadow:0 4px 24px rgba(0,0,0,0.4);max-width:320px}
+.toast.success{border-left:3px solid var(--success)}
+.toast.warning{border-left:3px solid var(--warning)}
+.toast.error{border-left:3px solid #ef4444}
+.toast.hidden{opacity:0;pointer-events:none;transform:translateY(8px)}
+.info-box{background:rgba(124,110,245,0.06);border:1px solid rgba(124,110,245,0.2);border-radius:var(--radius-sm);padding:12px;font-size:12px;color:var(--text2);line-height:1.8;margin-top:12px}
+.info-box strong{color:var(--accent)}
+.ws-row{display:flex;gap:8px;align-items:center}
+.ws-row input{flex:1;margin:0}
+.ws-status{font-size:11px;margin-top:8px;display:flex;align-items:center;gap:6px;color:var(--text3)}
+.ws-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.ws-dot.on{background:var(--success)}
+.plat-info-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>The Rebuilt Self<br>Publisher</h1>
+      <span>Content Scheduler</span>
+    </div>
+    <div class="sidebar-nav">
+      <button class="new-post-btn" onclick="showScreen('new-post')">+ New Post</button>
+      <div class="nav-item active" id="nav-dashboard" onclick="showScreen('dashboard')"><span class="nav-icon">⊞</span> Dashboard</div>
+      <div class="nav-item" id="nav-calendar" onclick="showScreen('calendar')"><span class="nav-icon">◫</span> Calendar</div>
+      <div class="nav-item" id="nav-library" onclick="showScreen('library')"><span class="nav-icon">⊟</span> Library</div>
+      <div class="nav-item" id="nav-settings" onclick="showScreen('settings')"><span class="nav-icon">⚙</span> Settings</div>
+    </div>
+    <div class="platform-status">
+      <div class="ps-title">Connections</div>
+      <div id="sidebar-platforms"></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="screen active" id="screen-dashboard">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Your content at a glance</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Scheduled today</div><div class="stat-value" id="stat-today">0</div><div class="stat-sub">posts ready to go</div></div>
+        <div class="stat-card"><div class="stat-label">This week</div><div class="stat-value" id="stat-week">0</div><div class="stat-sub">posts scheduled</div></div>
+        <div class="stat-card"><div class="stat-label">Total published</div><div class="stat-value" id="stat-pub">0</div><div class="stat-sub">all time</div></div>
+      </div>
+      <div class="section-title">Upcoming posts</div>
+      <div class="post-list" id="upcoming-list"></div>
+    </div>
+
+    <!-- NEW POST -->
+    <div class="screen" id="screen-new-post">
+      <div class="page-header">
+        <div class="page-title">New Post</div>
+        <div class="page-sub">Upload · Caption · Platforms · Schedule · Done</div>
+      </div>
+      <div class="np-grid">
+        <!-- LEFT -->
+        <div>
+          <div class="card">
+            <div class="card-title">📹 Video</div>
+            <div id="upload-area" class="upload-zone" onclick="document.getElementById('video-input').click()">
+              <div class="upload-icon">▶</div>
+              <div class="upload-text">Drop your video here</div>
+              <div class="upload-sub">MP4 or MOV · Max 500MB</div>
+              <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('video-input').click()">Browse files</button>
+            </div>
+            <input type="file" id="video-input" accept="video/mp4,video/quicktime" onchange="handleVideo(event)">
+            <div id="video-preview" style="display:none">
+              <div class="video-preview"><video id="video-el" controls></video></div>
+              <div style="font-size:12px;color:var(--success);margin-bottom:8px">✓ <span id="video-name"></span></div>
+              <button class="btn-secondary" style="font-size:11px;padding:5px 12px" onclick="clearVideo()">✕ Remove</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">✏️ Caption & Hashtags</div>
+            <div class="toggle-row">
+              <span class="toggle-label">Customize per platform</span>
+              <label class="toggle"><input type="checkbox" id="custom-tog" onchange="toggleCustom()"><span class="toggle-slider"></span></label>
+            </div>
+            <div id="universal-cap">
+              <label>Caption</label>
+              <textarea id="caption-all" rows="3" placeholder="Write your caption here..."></textarea>
+              <label>Hashtags</label>
+              <input type="text" id="hashtags-all" placeholder="#therebuiltself #motivation #growth">
+            </div>
+            <div id="custom-cap" style="display:none"></div>
+          </div>
+        </div>
+        <!-- RIGHT -->
+        <div>
+          <div class="card">
+            <div class="card-title">📱 Platforms</div>
+            <div class="plat-grid" id="platform-toggles"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Schedule</div>
+            <label>Date</label>
+            <input type="date" id="schedule-date">
+            <div style="margin-top:12px;font-size:12px;color:var(--text2);margin-bottom:8px">Time per platform</div>
+            <div class="time-grid" id="time-pickers"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">🖼️ Thumbnail <span style="font-size:11px;color:var(--text3);font-weight:400">(optional)</span></div>
+            <div class="upload-zone" style="padding:16px" onclick="document.getElementById('thumb-input').click()">
+              <div id="thumb-preview" style="display:none;margin-bottom:8px"><img id="thumb-img" style="width:100%;height:80px;object-fit:cover;border-radius:6px"></div>
+              <div id="thumb-label" style="font-size:12px;color:var(--text3)">Click to upload thumbnail image</div>
+            </div>
+            <input type="file" id="thumb-input" accept="image/*" onchange="handleThumb(event)">
+          </div>
+          <button class="btn-primary" id="schedule-btn" onclick="schedulePost()">Schedule Post</button>
+          <div class="send-status" id="send-status">
+            <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px">Sending to Make.com...</div>
+            <div id="send-rows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="screen" id="screen-calendar">
+      <div class="cal-controls">
+        <div><div class="page-title">Calendar</div><div class="page-sub">All scheduled content</div></div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">← Prev</button>
+          <span class="cal-month" id="cal-label"></span>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">Next →</button>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--tiktok)"></div>TikTok</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--instagram)"></div>Instagram</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--youtube)"></div>YouTube</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--facebook)"></div>Facebook</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <!-- LIBRARY -->
+    <div class="screen" id="screen-library">
+      <div class="page-header"><div class="page-title">Library</div><div class="page-sub">All your videos and past posts</div></div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterLib('all',this)">All</button>
+        <button class="filter-btn" onclick="filterLib('published',this)">Published</button>
+        <button class="filter-btn" onclick="filterLib('scheduled',this)">Scheduled</button>
+        <button class="filter-btn" onclick="filterLib('tiktok',this)">TikTok</button>
+        <button class="filter-btn" onclick="filterLib('instagram',this)">Instagram</button>
+        <button class="filter-btn" onclick="filterLib('youtube',this)">YouTube</button>
+        <button class="filter-btn" onclick="filterLib('facebook',this)">Facebook</button>
+      </div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="screen" id="screen-settings">
+      <div class="page-header"><div class="page-title">Settings</div><div class="page-sub">Configure Make.com webhook to publish to your social platforms</div></div>
+
+      <div class="card">
+        <div class="card-title">🔗 Make.com Webhook URL</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px">
+          Every time you schedule a post, the app sends the data to Make.com, which publishes it to TikTok, Instagram, YouTube and Facebook automatically.
+        </p>
+        <label style="margin-top:0">Your Webhook URL</label>
+        <div class="ws-row">
+          <input type="text" id="webhook-input" placeholder="https://hook.eu2.make.com/xxxxxxxxxxxxxxxxxx">
+          <button class="btn-secondary" style="margin:0;white-space:nowrap" onclick="saveWebhook()">Save</button>
+        </div>
+        <div class="ws-status"><span class="ws-dot" id="ws-dot"></span><span id="ws-text">No webhook configured</span></div>
+        <div class="info-box">
+          <strong>How to get your webhook URL in Make.com:</strong><br>
+          1. Go to make.com → Create a new Scenario<br>
+          2. Add a <strong>Webhooks</strong> module as the trigger → "Custom webhook"<br>
+          3. Click "Add" → name it "Publisher" → copy the URL it generates<br>
+          4. Paste it above and click Save<br>
+          5. Then add your social modules after the webhook (TikTok, Instagram, YouTube, Facebook Pages)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧪 Test Connection</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Send a test payload to confirm Make.com is receiving data correctly.</p>
+        <button class="btn-secondary" onclick="testWebhook()">Send test payload →</button>
+        <div id="test-result" style="margin-top:10px;font-size:12px;color:var(--text3)"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📱 Platform Modules in Make</div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px">After the webhook, add one module per platform inside your Make scenario:</p>
+        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--tiktok);margin-bottom:4px">🎵 TikTok</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">TikTok → Create a Video Post</strong>. Requires TikTok Business account. May need manual confirmation to publish — Make sends you an email reminder.</div></div>
+        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--instagram);margin-bottom:4px">📸 Instagram Reels</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">Instagram for Business → Create a Reel</strong>. Needs Instagram Business or Creator account linked to a Facebook Page.</div></div>
+        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--youtube);margin-bottom:4px">▶ YouTube Shorts</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">YouTube → Upload a Video</strong>. Add #Shorts to the title. Connect your Google account inside Make.</div></div>
+        <div class="plat-info-row" style="margin-bottom:0"><div style="font-size:12px;font-weight:500;color:var(--facebook);margin-bottom:4px">👍 Facebook Reels</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">Facebook Pages → Create a Reel</strong>. Same Meta connection as Instagram — connect once, both work.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// ── CONSTANTS ─────────────────────────────────────────────────────────────────
+const PLATS = [
+  {id:'tiktok',    name:'TikTok',          icon:'🎵', color:'var(--tiktok)',    time:'07:00'},
+  {id:'instagram', name:'Instagram Reels', icon:'📸', color:'var(--instagram)', time:'12:00'},
+  {id:'youtube',   name:'YouTube Shorts',  icon:'▶',  color:'var(--youtube)',   time:'13:00'},
+  {id:'facebook',  name:'Facebook Reels',  icon:'👍', color:'var(--facebook)',  time:'12:00'}
+];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let S = {
+  posts: [], webhookUrl: '',
+  calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
+  selPlats: [], videoFile: null, thumbDataUrl: null, libFilter: 'all'
+};
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+function load() {
+  try { const d = JSON.parse(localStorage.getItem('rsp') || '{}'); S.posts = d.posts||[]; S.webhookUrl = d.webhook||''; } catch(e){}
+}
+function save() {
+  try { localStorage.setItem('rsp', JSON.stringify({posts:S.posts, webhook:S.webhookUrl})); } catch(e){}
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type;
+  clearTimeout(t._t); t._t = setTimeout(() => t.className='toast hidden', 3500);
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const n = document.getElementById('nav-'+name);
+  if(n) n.classList.add('active');
+  if(name==='dashboard') renderDash();
+  if(name==='calendar')  renderCal();
+  if(name==='library')   renderLib();
+  if(name==='settings')  renderSettings();
+  if(name==='new-post')  initNewPost();
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const ok = !!S.webhookUrl;
+  document.getElementById('sidebar-platforms').innerHTML = PLATS.map(p=>`
+    <div class="plat-row">
+      <span class="plat-name"><span class="plat-dot" style="background:${p.color}"></span>${p.name.split(' ')[0]}</span>
+      ${ok ? '<span class="status-badge status-on">● Live</span>' : '<button class="setup-btn" onclick="showScreen(\'settings\')">Setup</button>'}
+    </div>`).join('');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDash() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
+  const sched = S.posts.filter(p=>p.status==='scheduled');
+  const pub   = S.posts.filter(p=>p.status==='published');
+  document.getElementById('stat-today').textContent = sched.filter(p=>p.date===todayStr).length;
+  document.getElementById('stat-week').textContent  = sched.filter(p=>{ const d=new Date(p.date+'T00:00:00'); return d>=new Date()&&d<=weekEnd; }).length;
+  document.getElementById('stat-pub').textContent   = pub.length;
+  const upcoming = [...sched].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
+  const el = document.getElementById('upcoming-list');
+  el.innerHTML = upcoming.length ? upcoming.map(p=>`
+    <div class="post-card" onclick="openPostModal('${p.id}')">
+      <div class="post-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}</div>
+      <div class="post-info">
+        <div class="post-title">${esc(p.caption.substring(0,60))||'Untitled post'}</div>
+        <div class="post-meta">${fmtDate(p.date)}</div>
+        <div class="platform-pills">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
+      </div>
+      <div class="post-time">${p.times?.[p.platforms[0]]||''}</div>
+    </div>`).join('')
+  : `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No posts scheduled yet</div><div>Click "New Post" to get started</div></div>`;
+}
+
+// ── NEW POST ──────────────────────────────────────────────────────────────────
+function initNewPost() {
+  S.selPlats=[]; S.videoFile=null; S.thumbDataUrl=null;
+  document.getElementById('platform-toggles').innerHTML = PLATS.map(p=>`
+    <div class="plat-tog" id="pt-${p.id}" onclick="togglePlat('${p.id}')">
+      <span style="font-size:18px">${p.icon}</span>
+      <span class="plat-tog-name">${p.name}</span>
+      <span class="plat-chk" id="pc-${p.id}"></span>
+    </div>`).join('');
+  const today = new Date().toISOString().split('T')[0];
+  const di = document.getElementById('schedule-date');
+  di.min = today; di.value = today;
+  clearVideo();
+  document.getElementById('caption-all').value='';
+  document.getElementById('hashtags-all').value='';
+  document.getElementById('custom-tog').checked=false;
+  document.getElementById('universal-cap').style.display='';
+  document.getElementById('custom-cap').style.display='none';
+  document.getElementById('thumb-label').textContent='Click to upload thumbnail image';
+  document.getElementById('thumb-preview').style.display='none';
+  document.getElementById('send-status').style.display='none';
+  document.getElementById('schedule-btn').disabled=false;
+  renderTimePickers();
+}
+
+function togglePlat(id) {
+  const i = S.selPlats.indexOf(id);
+  if(i===-1) S.selPlats.push(id); else S.selPlats.splice(i,1);
+  PLATS.forEach(p=>{
+    const tog=document.getElementById('pt-'+p.id), chk=document.getElementById('pc-'+p.id);
+    if(!tog) return;
+    const sel=S.selPlats.includes(p.id);
+    tog.className='plat-tog'+(sel?' sel-'+p.id:'');
+    chk.textContent=sel?'✓':'';
+  });
+  renderTimePickers();
+  if(document.getElementById('custom-tog').checked) renderCustomCap();
+}
+
+function renderTimePickers() {
+  const active=PLATS.filter(p=>S.selPlats.includes(p.id));
+  const c=document.getElementById('time-pickers');
+  if(!active.length){ c.innerHTML='<div style="font-size:12px;color:var(--text3);padding:4px 0">Select platforms above to set times</div>'; return; }
+  c.innerHTML=active.map(p=>`<div class="time-row"><div class="time-plat" style="color:${p.color}">${p.icon} ${p.name.split(' ')[0]}</div><input class="time-input" type="time" id="tm-${p.id}" value="${p.time}"></div>`).join('');
+}
+
+function toggleCustom() {
+  const on=document.getElementById('custom-tog').checked;
+  document.getElementById('universal-cap').style.display=on?'none':'';
+  document.getElementById('custom-cap').style.display=on?'block':'none';
+  if(on) renderCustomCap();
+}
+
+function renderCustomCap() {
+  const active=PLATS.filter(p=>S.selPlats.includes(p.id));
+  const cap=document.getElementById('caption-all').value;
+  const hash=document.getElementById('hashtags-all').value;
+  const c=document.getElementById('custom-cap');
+  if(!active.length){ c.innerHTML='<div style="font-size:12px;color:var(--text3)">Select platforms first</div>'; return; }
+  c.innerHTML=active.map(p=>`<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:500;color:${p.color};margin-bottom:6px">${p.icon} ${p.name}</div><label style="margin-top:0">Caption</label><textarea id="cap-${p.id}" rows="2" placeholder="Caption for ${p.name}...">${esc(cap)}</textarea><label>Hashtags</label><input type="text" id="hash-${p.id}" value="${esc(hash)}" placeholder="#hashtags"></div>`).join('');
+}
+
+function handleVideo(e) {
+  const file=e.target.files[0]; if(!file) return;
+  S.videoFile=file;
+  document.getElementById('video-el').src=URL.createObjectURL(file);
+  document.getElementById('video-name').textContent=file.name;
+  document.getElementById('upload-area').style.display='none';
+  document.getElementById('video-preview').style.display='block';
+}
+
+function clearVideo() {
+  S.videoFile=null;
+  document.getElementById('upload-area').style.display='';
+  document.getElementById('video-preview').style.display='none';
+  document.getElementById('video-el').src='';
+  document.getElementById('video-input').value='';
+}
+
+function handleThumb(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    S.thumbDataUrl=ev.target.result;
+    document.getElementById('thumb-img').src=S.thumbDataUrl;
+    document.getElementById('thumb-preview').style.display='block';
+    document.getElementById('thumb-label').textContent='✓ '+file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── SCHEDULE + SEND TO MAKE ───────────────────────────────────────────────────
+async function schedulePost() {
+  if(!S.videoFile)       { toast('Upload a video first','warning'); return; }
+  if(!S.selPlats.length) { toast('Select at least one platform','warning'); return; }
+  const date=document.getElementById('schedule-date').value;
+  if(!date)              { toast('Pick a date','warning'); return; }
+
+  const isCustom=document.getElementById('custom-tog').checked;
+  const captionAll=document.getElementById('caption-all').value;
+  const hashAll=document.getElementById('hashtags-all').value;
+
+  const times={}, captions={}, hashtags={};
+  S.selPlats.forEach(pid=>{
+    const tEl=document.getElementById('tm-'+pid);
+    times[pid]=tEl?tEl.value:PLATS.find(p=>p.id===pid).time;
+    captions[pid]=isCustom?(document.getElementById('cap-'+pid)?.value||captionAll):captionAll;
+    hashtags[pid]=isCustom?(document.getElementById('hash-'+pid)?.value||hashAll):hashAll;
+  });
+
+  const post={
+    id: Date.now().toString(),
+    caption: captionAll||(captions[S.selPlats[0]]||''),
+    hashtags: hashAll||(hashtags[S.selPlats[0]]||''),
+    captions, hashtags,
+    platforms:[...S.selPlats],
+    date, times,
+    status:'scheduled',
+    thumb:S.thumbDataUrl||null,
+    videoName:S.videoFile.name,
+    uploadedAt:new Date().toISOString()
+  };
+
+  S.posts.push(post); save();
+
+  if(S.webhookUrl) {
+    await sendToMake(post);
+  } else {
+    toast('Post saved! Configure webhook in Settings to auto-publish.','warning');
+    showScreen('calendar');
+  }
+}
+
+async function sendToMake(post) {
+  const box=document.getElementById('send-status');
+  const rows=document.getElementById('send-rows');
+  box.style.display='block';
+  document.getElementById('schedule-btn').disabled=true;
+
+  rows.innerHTML=post.platforms.map(pid=>{
+    const p=PLATS.find(x=>x.id===pid);
+    return `<div class="send-row"><span style="display:flex;align-items:center;gap:6px">${p.icon} ${p.name}</span><span class="sbadge sb-sending" id="sb-${pid}">Sending...</span></div>`;
+  }).join('');
+
+  const payload={
+    post_id: post.id,
+    date: post.date,
+    platforms: post.platforms,
+    times: post.times,
+    video_name: post.videoName,
+    has_thumbnail: !!post.thumb,
+    content: post.platforms.reduce((acc,pid)=>{ acc[pid]={caption:post.captions[pid]||post.caption, hashtags:post.hashtags[pid]||post.hashtags}; return acc; },{}),
+    sent_at: new Date().toISOString()
+  };
+
+  try {
+    const res=await fetch(S.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(res.ok||res.status===200) {
+      post.platforms.forEach(pid=>{ const el=document.getElementById('sb-'+pid); if(el){el.textContent='Sent ✓'; el.className='sbadge sb-sent';} });
+      toast('Post sent to Make.com ✓');
+      setTimeout(()=>{ showScreen('calendar'); document.getElementById('schedule-btn').disabled=false; }, 2000);
+    } else { throw new Error('HTTP '+res.status); }
+  } catch(err) {
+    post.platforms.forEach(pid=>{ const el=document.getElementById('sb-'+pid); if(el){el.textContent='Error'; el.className='sbadge sb-error';} });
+    toast('Webhook error: '+err.message+'. Post saved locally.','error');
+    document.getElementById('schedule-btn').disabled=false;
+  }
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────────────────────
+function renderCal() {
+  const {calYear:y, calMonth:m}=S;
+  document.getElementById('cal-label').textContent=MONTHS[m]+' '+y;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const todayStr=new Date().toISOString().split('T')[0];
+  let html=days.map(d=>`<div class="cal-header">${d}</div>`).join('');
+  const first=new Date(y,m,1).getDay();
+  const offset=first===0?6:first-1;
+  const dim=new Date(y,m+1,0).getDate();
+  const prev=new Date(y,m,0).getDate();
+  let cells=[];
+  for(let i=offset-1;i>=0;i--) cells.push({d:prev-i,m:m-1,y,o:true});
+  for(let i=1;i<=dim;i++) cells.push({d:i,m,y,o:false});
+  while(cells.length<42) cells.push({d:cells.length-dim-offset+1,m:m+1,y,o:true});
+  html+=cells.map(c=>{
+    const ds=`${c.y}-${String(c.m+1).padStart(2,'0')}-${String(c.d).padStart(2,'0')}`;
+    const isToday=!c.o&&ds===todayStr;
+    const evts=S.posts.filter(p=>p.date===ds).flatMap(p=>
+      p.platforms.map(pl=>`<div class="cal-event cal-event-${pl}" onclick="event.stopPropagation();openPostModal('${p.id}')">${PLATS.find(x=>x.id===pl)?.icon} ${esc((p.caption||pl).substring(0,12))}</div>`)
+    ).join('');
+    return `<div class="cal-day${c.o?' other-month':''}${isToday?' today':''}"><div class="day-num">${c.d}</div>${evts}</div>`;
+  }).join('');
+  document.getElementById('cal-grid').innerHTML=html;
+}
+
+function changeMonth(dir) {
+  S.calMonth+=dir;
+  if(S.calMonth>11){S.calMonth=0;S.calYear++;}
+  if(S.calMonth<0){S.calMonth=11;S.calYear--;}
+  renderCal();
+}
+
+// ── LIBRARY ───────────────────────────────────────────────────────────────────
+function renderLib() {
+  const f=S.libFilter;
+  let posts=[...S.posts].sort((a,b)=>new Date(b.uploadedAt)-new Date(a.uploadedAt));
+  if(['published','scheduled','draft'].includes(f)) posts=posts.filter(p=>p.status===f);
+  else if(['tiktok','instagram','youtube','facebook'].includes(f)) posts=posts.filter(p=>p.platforms.includes(f));
+  const g=document.getElementById('lib-grid');
+  g.innerHTML=posts.length?posts.map(p=>`
+    <div class="lib-card">
+      <div class="lib-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}<span class="lib-badge badge-${p.status}">${p.status}</span></div>
+      <div class="lib-info">
+        <div class="lib-title">${esc(p.caption.substring(0,38))||'Untitled'}</div>
+        <div class="lib-date">${fmtDate(p.date)}</div>
+        <div class="platform-pills" style="margin-bottom:8px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
+        <div class="lib-actions">
+          <button class="lib-btn" onclick="openPostModal('${p.id}')">View</button>
+          <button class="lib-btn republish" onclick="openRepublish('${p.id}')">↩ Republish</button>
+        </div>
+      </div>
+    </div>`).join('')
+  :`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📂</div><div class="empty-text">No posts here yet</div></div>`;
+}
+
+function filterLib(f, btn) {
+  S.libFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLib();
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+function renderSettings() {
+  const inp=document.getElementById('webhook-input');
+  if(inp) inp.value=S.webhookUrl||'';
+  updateWsStatus();
+}
+
+function saveWebhook() {
+  const v=document.getElementById('webhook-input').value.trim();
+  if(v&&!v.startsWith('https://')) { toast('URL must start with https://','warning'); return; }
+  S.webhookUrl=v; save(); updateWsStatus(); renderSidebar();
+  toast(v?'Webhook saved! ✓':'Webhook cleared');
+}
+
+function updateWsStatus() {
+  const dot=document.getElementById('ws-dot'), txt=document.getElementById('ws-text');
+  if(!dot||!txt) return;
+  if(S.webhookUrl){ dot.classList.add('on'); txt.style.color='var(--success)'; txt.textContent='Webhook configured ✓'; }
+  else { dot.classList.remove('on'); txt.style.color='var(--text3)'; txt.textContent='No webhook configured'; }
+}
+
+async function testWebhook() {
+  if(!S.webhookUrl){ toast('Save a webhook URL first','warning'); return; }
+  const r=document.getElementById('test-result');
+  r.textContent='Sending...'; r.style.color='var(--text3)';
+  try {
+    const res=await fetch(S.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,source:'The Rebuilt Self Publisher',timestamp:new Date().toISOString()})});
+    if(res.ok||res.status===200){ r.textContent='✓ Make.com received the test payload successfully'; r.style.color='var(--success)'; }
+    else { r.textContent='✗ Error '+res.status+' — check your webhook URL'; r.style.color='#ef4444'; }
+  } catch(e){ r.textContent='✗ '+e.message; r.style.color='#ef4444'; }
+}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function openPostModal(id) {
+  const p=S.posts.find(x=>x.id===id); if(!p) return;
+  document.getElementById('modal-title').textContent='Post Details';
+  document.getElementById('modal-body').innerHTML=`
+    ${p.thumb?`<img src="${p.thumb}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:14px">`:`<div style="height:80px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px">▶</div>`}
+    <div class="platform-pills" style="margin-bottom:12px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
+    <label style="margin-top:0">Caption</label>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px">${esc(p.caption)||'<span style="color:var(--text3)">No caption</span>'}</div>
+    <label>Hashtags</label>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--accent);margin-bottom:14px">${esc(p.hashtags)||'<span style="color:var(--text3)">No hashtags</span>'}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Date</div><div style="font-size:13px">${fmtDate(p.date)}</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Status</div><div style="font-size:13px">${p.status}</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-secondary" style="flex:1" onclick="deletePost('${p.id}')">🗑 Delete</button>
+      <button class="btn-primary" style="flex:1;margin-top:0" onclick="closeModal();openRepublish('${p.id}')">↩ Republish</button>
+    </div>
+    ${p.status==='scheduled'?`<button class="btn-secondary" style="width:100%;margin-top:8px" onclick="markPub('${p.id}')">✓ Mark as Published</button>`:''}`;
+  document.getElementById('modal-overlay').style.display='flex';
+}
+
+function openRepublish(id) {
+  const p=S.posts.find(x=>x.id===id); if(!p) return;
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('modal-title').textContent='Republish Post';
+  document.getElementById('modal-body').innerHTML=`
+    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Same video, caption and platforms — just pick a new date and time.</p>
+    <div class="platform-pills" style="margin-bottom:14px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
+    <label>New Date</label>
+    <input type="date" id="r-date" min="${today}" value="${today}">
+    <div style="margin-top:12px;font-size:12px;color:var(--text2);margin-bottom:8px">Time per platform</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      ${p.platforms.map(pid=>{ const pl=PLATS.find(x=>x.id===pid); return `<div class="time-row"><div class="time-plat" style="color:${pl.color}">${pl.icon} ${pl.name.split(' ')[0]}</div><input class="time-input" type="time" id="rt-${pid}" value="${p.times[pid]||pl.time}"></div>`; }).join('')}
+    </div>
+    <button class="btn-primary" onclick="confirmRepublish('${id}')">Schedule Republish</button>`;
+  document.getElementById('modal-overlay').style.display='flex';
+}
+
+function confirmRepublish(origId) {
+  const orig=S.posts.find(p=>p.id===origId); if(!orig) return;
+  const date=document.getElementById('r-date').value;
+  if(!date){ toast('Pick a date','warning'); return; }
+  const times={};
+  orig.platforms.forEach(pid=>{ const el=document.getElementById('rt-'+pid); times[pid]=el?el.value:orig.times[pid]; });
+  const np={...orig, id:Date.now().toString(), date, times, status:'scheduled', uploadedAt:new Date().toISOString()};
+  S.posts.push(np); save(); closeModal();
+  toast('Republished for '+fmtDate(date)+'!');
+  if(S.webhookUrl) sendToMake(np);
+  showScreen('calendar');
+}
+
+function markPub(id) {
+  const p=S.posts.find(x=>x.id===id);
+  if(p){p.status='published';save();}
+  closeModal(); renderDash(); toast('Marked as published!');
+}
+
+function deletePost(id) {
+  if(!confirm('Delete this post?')) return;
+  S.posts=S.posts.filter(p=>p.id!==id); save();
+  closeModal(); renderDash(); toast('Post deleted');
+}
+
+function closeModal() { document.getElementById('modal-overlay').style.display='none'; }
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmtDate(str) {
+  if(!str) return '';
+  return new Date(str+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── DEMO DATA ─────────────────────────────────────────────────────────────────
+function seedDemo() {
+  if(S.posts.length) return;
+  const today=new Date();
+  const add=(n)=>{ const d=new Date(today); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; };
+  S.posts=[
+    {id:'d1',caption:'Morning mindset unlocked 🔓 The rebuilt self starts now',hashtags:'#therebuiltself #motivation',captions:{},hashtags:{},platforms:['tiktok','instagram'],date:add(1),times:{tiktok:'07:00',instagram:'12:00'},status:'scheduled',thumb:null,videoName:'demo.mp4',uploadedAt:today.toISOString()},
+    {id:'d2',caption:'5 habits that changed my life completely',hashtags:'#growth #habits #therebuiltself',captions:{},hashtags:{},platforms:['instagram','youtube','facebook'],date:add(4),times:{instagram:'12:00',youtube:'13:00',facebook:'12:00'},status:'scheduled',thumb:null,videoName:'demo2.mp4',uploadedAt:today.toISOString()},
+    {id:'d3',caption:'The only way out is through. Keep going.',hashtags:'#therebuiltself #resilience',captions:{},hashtags:{},platforms:['tiktok','instagram','youtube','facebook'],date:add(-5),times:{tiktok:'19:00',instagram:'19:00',youtube:'20:00',facebook:'19:00'},status:'published',thumb:null,videoName:'demo3.mp4',uploadedAt:add(-5)+'T10:00:00Z'},
+  ];
+  save();
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+load();
+seedDemo();
+renderSidebar();
+renderDash();
+</script>
+</body>
+</html>
