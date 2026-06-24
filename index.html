@@ -34,8 +34,6 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .plat-dot{width:6px;height:6px;border-radius:50%}
 .status-badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
 .status-on{background:rgba(34,197,94,0.15);color:#22c55e}
-.setup-btn{font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:'Inter',sans-serif}
-.setup-btn:hover{color:var(--text);border-color:var(--accent)}
 .main{flex:1;overflow-y:auto}
 .screen{display:none;padding:28px 32px;max-width:1000px}
 .screen.active{display:block}
@@ -172,21 +170,15 @@ textarea::placeholder,input::placeholder{color:var(--text3)}
 .toast.warning{border-left:3px solid var(--warning)}
 .toast.error{border-left:3px solid #ef4444}
 .toast.hidden{opacity:0;pointer-events:none;transform:translateY(8px)}
-.info-box{background:rgba(124,110,245,0.06);border:1px solid rgba(124,110,245,0.2);border-radius:var(--radius-sm);padding:12px;font-size:12px;color:var(--text2);line-height:1.8;margin-top:12px}
+.info-box{background:rgba(124,110,245,0.06);border:1px solid rgba(124,110,245,0.2);border-radius:var(--radius-sm);padding:12px;font-size:12px;color:var(--text2);line-height:1.8}
 .info-box strong{color:var(--accent)}
-.ws-row{display:flex;gap:8px;align-items:center}
-.ws-row input{flex:1;margin:0}
-.ws-status{font-size:11px;margin-top:8px;display:flex;align-items:center;gap:6px;color:var(--text3)}
-.ws-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
-.ws-dot.on{background:var(--success)}
-.plat-info-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px}
+.n8n-ok{background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
+.n8n-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;margin-top:3px}
 input[type=file]{display:none}
 </style>
 </head>
 <body>
 <div id="app">
-
-  <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="sidebar-logo">
       <h1>The Rebuilt Self<br>Publisher</h1>
@@ -200,20 +192,16 @@ input[type=file]{display:none}
       <div class="nav-item" id="nav-settings" onclick="showScreen('settings')"><span class="nav-icon">⚙</span> Settings</div>
     </div>
     <div class="platform-status">
-      <div class="ps-title">Connections</div>
+      <div class="ps-title">via n8n</div>
       <div id="sidebar-platforms"></div>
     </div>
   </div>
 
-  <!-- MAIN -->
   <div class="main">
 
     <!-- DASHBOARD -->
     <div class="screen active" id="screen-dashboard">
-      <div class="page-header">
-        <div class="page-title">Dashboard</div>
-        <div class="page-sub">Your content at a glance</div>
-      </div>
+      <div class="page-header"><div class="page-title">Dashboard</div><div class="page-sub">Your content at a glance</div></div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-label">Scheduled today</div><div class="stat-value" id="stat-today">0</div><div class="stat-sub">posts ready to go</div></div>
         <div class="stat-card"><div class="stat-label">This week</div><div class="stat-value" id="stat-week">0</div><div class="stat-sub">posts scheduled</div></div>
@@ -225,12 +213,8 @@ input[type=file]{display:none}
 
     <!-- NEW POST -->
     <div class="screen" id="screen-new-post">
-      <div class="page-header">
-        <div class="page-title">New Post</div>
-        <div class="page-sub">Upload · Caption · Platforms · Schedule · Done</div>
-      </div>
+      <div class="page-header"><div class="page-title">New Post</div><div class="page-sub">Upload · Caption · Platforms · Schedule · Done</div></div>
       <div class="np-grid">
-        <!-- LEFT -->
         <div>
           <div class="card">
             <div class="card-title">📹 Video</div>
@@ -262,7 +246,6 @@ input[type=file]{display:none}
             <div id="custom-cap" style="display:none"></div>
           </div>
         </div>
-        <!-- RIGHT -->
         <div>
           <div class="card">
             <div class="card-title">📱 Platforms</div>
@@ -285,7 +268,7 @@ input[type=file]{display:none}
           </div>
           <button class="btn-primary" id="schedule-btn" onclick="schedulePost()">Schedule Post</button>
           <div class="send-status" id="send-status">
-            <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px">Sending to Make.com...</div>
+            <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:10px">📡 Sending to n8n...</div>
             <div id="send-rows"></div>
           </div>
         </div>
@@ -328,50 +311,35 @@ input[type=file]{display:none}
 
     <!-- SETTINGS -->
     <div class="screen" id="screen-settings">
-      <div class="page-header"><div class="page-title">Settings</div><div class="page-sub">Configure Make.com webhook to publish to your social platforms</div></div>
-
+      <div class="page-header"><div class="page-title">Settings</div><div class="page-sub">n8n connection status</div></div>
       <div class="card">
-        <div class="card-title">🔗 Make.com Webhook URL</div>
-        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px">
-          Every time you schedule a post, the app sends the data to Make.com, which publishes it to TikTok, Instagram, YouTube and Facebook automatically.
-        </p>
-        <label style="margin-top:0">Your Webhook URL</label>
-        <div class="ws-row">
-          <input type="text" id="webhook-input" placeholder="https://hook.eu2.make.com/xxxxxxxxxxxxxxxxxx">
-          <button class="btn-secondary" style="margin:0;white-space:nowrap" onclick="saveWebhook()">Save</button>
+        <div class="card-title">🔗 n8n Webhook</div>
+        <div class="n8n-ok">
+          <div class="n8n-dot"></div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7">
+            <span style="color:var(--success);font-weight:500">Connected to your n8n on Railway ✓</span><br>
+            Every time you click "Schedule Post" the app sends the post data to n8n automatically.
+          </div>
         </div>
-        <div class="ws-status"><span class="ws-dot" id="ws-dot"></span><span id="ws-text">No webhook configured</span></div>
-        <div class="info-box">
-          <strong>How to get your webhook URL in Make.com:</strong><br>
-          1. Go to make.com → Create a new Scenario<br>
-          2. Add a <strong>Webhooks</strong> module as the trigger → "Custom webhook"<br>
-          3. Click "Add" → name it "Publisher" → copy the URL it generates<br>
-          4. Paste it above and click Save<br>
-          5. Then add your social modules after the webhook (TikTok, Instagram, YouTube, Facebook Pages)
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em">Active URL</div>
+          <div style="font-size:11px;color:var(--accent);word-break:break-all;line-height:1.6" id="active-url"></div>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">🧪 Test Connection</div>
-        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Send a test payload to confirm Make.com is receiving data correctly.</p>
-        <button class="btn-secondary" onclick="testWebhook()">Send test payload →</button>
+        <button class="btn-secondary" onclick="testN8n()">🧪 Send test payload to n8n</button>
         <div id="test-result" style="margin-top:10px;font-size:12px;color:var(--text3)"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">📱 Platform Modules in Make</div>
-        <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px">After the webhook, add one module per platform inside your Make scenario:</p>
-        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--tiktok);margin-bottom:4px">🎵 TikTok</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">TikTok → Create a Video Post</strong>. Requires TikTok Business account. May need manual confirmation to publish — Make sends you an email reminder.</div></div>
-        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--instagram);margin-bottom:4px">📸 Instagram Reels</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">Instagram for Business → Create a Reel</strong>. Needs Instagram Business or Creator account linked to a Facebook Page.</div></div>
-        <div class="plat-info-row"><div style="font-size:12px;font-weight:500;color:var(--youtube);margin-bottom:4px">▶ YouTube Shorts</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">YouTube → Upload a Video</strong>. Add #Shorts to the title. Connect your Google account inside Make.</div></div>
-        <div class="plat-info-row" style="margin-bottom:0"><div style="font-size:12px;font-weight:500;color:var(--facebook);margin-bottom:4px">👍 Facebook Reels</div><div style="font-size:12px;color:var(--text2);line-height:1.6">Module: <strong style="color:var(--text)">Facebook Pages → Create a Reel</strong>. Same Meta connection as Instagram — connect once, both work.</div></div>
+        <div class="info-box" style="margin-top:14px">
+          <strong>Test vs Production URL</strong><br>
+          You are currently using the <strong>test URL</strong>. This only works while n8n has the workflow open and in "listening" mode.<br><br>
+          Once you finish building the n8n workflow and click the <strong>Activate toggle</strong> (top right in n8n), click the button below to switch to the production URL — which works 24/7 automatically.
+        </div>
+        <button class="btn-primary" id="prod-btn" onclick="switchToProd()" style="margin-top:12px">🚀 Switch to Production URL</button>
+        <div id="prod-msg" style="margin-top:8px;font-size:12px;color:var(--text3)"></div>
       </div>
     </div>
 
   </div>
 </div>
 
-<!-- MODAL -->
 <div class="modal-overlay" id="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-header">
@@ -382,101 +350,61 @@ input[type=file]{display:none}
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast hidden" id="toast"></div>
 
 <script>
-// ── CONSTANTS ─────────────────────────────────────────────────────────────────
+const N8N_TEST = 'https://n8n-production-07a3f.up.railway.app/webhook-test/b00e3c82-a0cb-477d-8aa0-61aea799db85/webhook/publisher';
+const N8N_PROD = 'https://n8n-production-07a3f.up.railway.app/webhook/b00e3c82-a0cb-477d-8aa0-61aea799db85/webhook/publisher';
+
 const PLATS = [
   {id:'tiktok',    name:'TikTok',          icon:'🎵', color:'var(--tiktok)',    time:'07:00'},
   {id:'instagram', name:'Instagram Reels', icon:'📸', color:'var(--instagram)', time:'12:00'},
   {id:'youtube',   name:'YouTube Shorts',  icon:'▶',  color:'var(--youtube)',   time:'13:00'},
   {id:'facebook',  name:'Facebook Reels',  icon:'👍', color:'var(--facebook)',  time:'12:00'}
 ];
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-// ── STATE ─────────────────────────────────────────────────────────────────────
-let S = {
-  posts: [], webhookUrl: '',
-  calYear: new Date().getFullYear(), calMonth: new Date().getMonth(),
-  selPlats: [], videoFile: null, thumbDataUrl: null, libFilter: 'all'
-};
+let S={posts:[],useProd:false,calYear:new Date().getFullYear(),calMonth:new Date().getMonth(),selPlats:[],videoFile:null,thumbDataUrl:null,libFilter:'all'};
 
-// ── PERSISTENCE ───────────────────────────────────────────────────────────────
-function load() {
-  try { const d = JSON.parse(localStorage.getItem('rsp') || '{}'); S.posts = d.posts||[]; S.webhookUrl = d.webhook||''; } catch(e){}
-}
-function save() {
-  try { localStorage.setItem('rsp', JSON.stringify({posts:S.posts, webhook:S.webhookUrl})); } catch(e){}
-}
+function getUrl(){return S.useProd?N8N_PROD:N8N_TEST;}
+function load(){try{const d=JSON.parse(localStorage.getItem('rsp')||'{}');S.posts=d.posts||[];S.useProd=d.useProd||false;}catch(e){}}
+function save(){try{localStorage.setItem('rsp',JSON.stringify({posts:S.posts,useProd:S.useProd}));}catch(e){}}
+function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast hidden',3500);}
 
-// ── TOAST ─────────────────────────────────────────────────────────────────────
-function toast(msg, type='success') {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.className = 'toast ' + type;
-  clearTimeout(t._t); t._t = setTimeout(() => t.className='toast hidden', 3500);
-}
-
-// ── NAVIGATION ────────────────────────────────────────────────────────────────
-function showScreen(name) {
+function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
-  const n = document.getElementById('nav-'+name);
-  if(n) n.classList.add('active');
-  if(name==='dashboard') renderDash();
-  if(name==='calendar')  renderCal();
-  if(name==='library')   renderLib();
-  if(name==='settings')  renderSettings();
-  if(name==='new-post')  initNewPost();
+  const n=document.getElementById('nav-'+name);if(n)n.classList.add('active');
+  if(name==='dashboard')renderDash();
+  if(name==='calendar')renderCal();
+  if(name==='library')renderLib();
+  if(name==='settings')renderSettings();
+  if(name==='new-post')initNewPost();
 }
 
-// ── SIDEBAR ───────────────────────────────────────────────────────────────────
-function renderSidebar() {
-  const ok = !!S.webhookUrl;
-  document.getElementById('sidebar-platforms').innerHTML = PLATS.map(p=>`
-    <div class="plat-row">
-      <span class="plat-name"><span class="plat-dot" style="background:${p.color}"></span>${p.name.split(' ')[0]}</span>
-      ${ok ? '<span class="status-badge status-on">● Live</span>' : '<button class="setup-btn" onclick="showScreen(\'settings\')">Setup</button>'}
-    </div>`).join('');
+function renderSidebar(){
+  document.getElementById('sidebar-platforms').innerHTML=PLATS.map(p=>`<div class="plat-row"><span class="plat-name"><span class="plat-dot" style="background:${p.color}"></span>${p.name.split(' ')[0]}</span><span class="status-badge status-on">● Live</span></div>`).join('');
 }
 
-// ── DASHBOARD ─────────────────────────────────────────────────────────────────
-function renderDash() {
-  const todayStr = new Date().toISOString().split('T')[0];
-  const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
-  const sched = S.posts.filter(p=>p.status==='scheduled');
-  const pub   = S.posts.filter(p=>p.status==='published');
-  document.getElementById('stat-today').textContent = sched.filter(p=>p.date===todayStr).length;
-  document.getElementById('stat-week').textContent  = sched.filter(p=>{ const d=new Date(p.date+'T00:00:00'); return d>=new Date()&&d<=weekEnd; }).length;
-  document.getElementById('stat-pub').textContent   = pub.length;
-  const upcoming = [...sched].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
-  const el = document.getElementById('upcoming-list');
-  el.innerHTML = upcoming.length ? upcoming.map(p=>`
-    <div class="post-card" onclick="openPostModal('${p.id}')">
-      <div class="post-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}</div>
-      <div class="post-info">
-        <div class="post-title">${esc(p.caption.substring(0,60))||'Untitled post'}</div>
-        <div class="post-meta">${fmtDate(p.date)}</div>
-        <div class="platform-pills">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
-      </div>
-      <div class="post-time">${p.times?.[p.platforms[0]]||''}</div>
-    </div>`).join('')
-  : `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No posts scheduled yet</div><div>Click "New Post" to get started</div></div>`;
+function renderDash(){
+  const todayStr=new Date().toISOString().split('T')[0];
+  const weekEnd=new Date();weekEnd.setDate(weekEnd.getDate()+7);
+  const sched=S.posts.filter(p=>p.status==='scheduled');
+  const pub=S.posts.filter(p=>p.status==='published');
+  document.getElementById('stat-today').textContent=sched.filter(p=>p.date===todayStr).length;
+  document.getElementById('stat-week').textContent=sched.filter(p=>{const d=new Date(p.date+'T00:00:00');return d>=new Date()&&d<=weekEnd;}).length;
+  document.getElementById('stat-pub').textContent=pub.length;
+  const upcoming=[...sched].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,6);
+  const el=document.getElementById('upcoming-list');
+  el.innerHTML=upcoming.length?upcoming.map(p=>`<div class="post-card" onclick="openPostModal('${p.id}')"><div class="post-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}</div><div class="post-info"><div class="post-title">${esc(p.caption.substring(0,60))||'Untitled post'}</div><div class="post-meta">${fmtDate(p.date)}</div><div class="platform-pills">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div></div><div class="post-time">${p.times?.[p.platforms[0]]||''}</div></div>`).join(''):`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No posts scheduled yet</div><div>Click "New Post" to get started</div></div>`;
 }
 
-// ── NEW POST ──────────────────────────────────────────────────────────────────
-function initNewPost() {
-  S.selPlats=[]; S.videoFile=null; S.thumbDataUrl=null;
-  document.getElementById('platform-toggles').innerHTML = PLATS.map(p=>`
-    <div class="plat-tog" id="pt-${p.id}" onclick="togglePlat('${p.id}')">
-      <span style="font-size:18px">${p.icon}</span>
-      <span class="plat-tog-name">${p.name}</span>
-      <span class="plat-chk" id="pc-${p.id}"></span>
-    </div>`).join('');
-  const today = new Date().toISOString().split('T')[0];
-  const di = document.getElementById('schedule-date');
-  di.min = today; di.value = today;
+function initNewPost(){
+  S.selPlats=[];S.videoFile=null;S.thumbDataUrl=null;
+  document.getElementById('platform-toggles').innerHTML=PLATS.map(p=>`<div class="plat-tog" id="pt-${p.id}" onclick="togglePlat('${p.id}')"><span style="font-size:18px">${p.icon}</span><span class="plat-tog-name">${p.name}</span><span class="plat-chk" id="pc-${p.id}"></span></div>`).join('');
+  const today=new Date().toISOString().split('T')[0];
+  const di=document.getElementById('schedule-date');di.min=today;di.value=today;
   clearVideo();
   document.getElementById('caption-all').value='';
   document.getElementById('hashtags-all').value='';
@@ -490,45 +418,45 @@ function initNewPost() {
   renderTimePickers();
 }
 
-function togglePlat(id) {
-  const i = S.selPlats.indexOf(id);
-  if(i===-1) S.selPlats.push(id); else S.selPlats.splice(i,1);
+function togglePlat(id){
+  const i=S.selPlats.indexOf(id);
+  if(i===-1)S.selPlats.push(id);else S.selPlats.splice(i,1);
   PLATS.forEach(p=>{
-    const tog=document.getElementById('pt-'+p.id), chk=document.getElementById('pc-'+p.id);
-    if(!tog) return;
+    const tog=document.getElementById('pt-'+p.id),chk=document.getElementById('pc-'+p.id);
+    if(!tog)return;
     const sel=S.selPlats.includes(p.id);
     tog.className='plat-tog'+(sel?' sel-'+p.id:'');
     chk.textContent=sel?'✓':'';
   });
   renderTimePickers();
-  if(document.getElementById('custom-tog').checked) renderCustomCap();
+  if(document.getElementById('custom-tog').checked)renderCustomCap();
 }
 
-function renderTimePickers() {
+function renderTimePickers(){
   const active=PLATS.filter(p=>S.selPlats.includes(p.id));
   const c=document.getElementById('time-pickers');
-  if(!active.length){ c.innerHTML='<div style="font-size:12px;color:var(--text3);padding:4px 0">Select platforms above to set times</div>'; return; }
+  if(!active.length){c.innerHTML='<div style="font-size:12px;color:var(--text3);padding:4px 0">Select platforms above to set times</div>';return;}
   c.innerHTML=active.map(p=>`<div class="time-row"><div class="time-plat" style="color:${p.color}">${p.icon} ${p.name.split(' ')[0]}</div><input class="time-input" type="time" id="tm-${p.id}" value="${p.time}"></div>`).join('');
 }
 
-function toggleCustom() {
+function toggleCustom(){
   const on=document.getElementById('custom-tog').checked;
   document.getElementById('universal-cap').style.display=on?'none':'';
   document.getElementById('custom-cap').style.display=on?'block':'none';
-  if(on) renderCustomCap();
+  if(on)renderCustomCap();
 }
 
-function renderCustomCap() {
+function renderCustomCap(){
   const active=PLATS.filter(p=>S.selPlats.includes(p.id));
   const cap=document.getElementById('caption-all').value;
   const hash=document.getElementById('hashtags-all').value;
   const c=document.getElementById('custom-cap');
-  if(!active.length){ c.innerHTML='<div style="font-size:12px;color:var(--text3)">Select platforms first</div>'; return; }
+  if(!active.length){c.innerHTML='<div style="font-size:12px;color:var(--text3)">Select platforms first</div>';return;}
   c.innerHTML=active.map(p=>`<div style="margin-bottom:14px"><div style="font-size:12px;font-weight:500;color:${p.color};margin-bottom:6px">${p.icon} ${p.name}</div><label style="margin-top:0">Caption</label><textarea id="cap-${p.id}" rows="2" placeholder="Caption for ${p.name}...">${esc(cap)}</textarea><label>Hashtags</label><input type="text" id="hash-${p.id}" value="${esc(hash)}" placeholder="#hashtags"></div>`).join('');
 }
 
-function handleVideo(e) {
-  const file=e.target.files[0]; if(!file) return;
+function handleVideo(e){
+  const file=e.target.files[0];if(!file)return;
   S.videoFile=file;
   document.getElementById('video-el').src=URL.createObjectURL(file);
   document.getElementById('video-name').textContent=file.name;
@@ -536,7 +464,7 @@ function handleVideo(e) {
   document.getElementById('video-preview').style.display='block';
 }
 
-function clearVideo() {
+function clearVideo(){
   S.videoFile=null;
   document.getElementById('upload-area').style.display='';
   document.getElementById('video-preview').style.display='none';
@@ -544,8 +472,8 @@ function clearVideo() {
   document.getElementById('video-input').value='';
 }
 
-function handleThumb(e) {
-  const file=e.target.files[0]; if(!file) return;
+function handleThumb(e){
+  const file=e.target.files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=ev=>{
     S.thumbDataUrl=ev.target.result;
@@ -556,273 +484,145 @@ function handleThumb(e) {
   reader.readAsDataURL(file);
 }
 
-// ── SCHEDULE + SEND TO MAKE ───────────────────────────────────────────────────
-async function schedulePost() {
-  if(!S.videoFile)       { toast('Upload a video first','warning'); return; }
-  if(!S.selPlats.length) { toast('Select at least one platform','warning'); return; }
+async function schedulePost(){
+  if(!S.videoFile){toast('Upload a video first','warning');return;}
+  if(!S.selPlats.length){toast('Select at least one platform','warning');return;}
   const date=document.getElementById('schedule-date').value;
-  if(!date)              { toast('Pick a date','warning'); return; }
-
+  if(!date){toast('Pick a date','warning');return;}
   const isCustom=document.getElementById('custom-tog').checked;
   const captionAll=document.getElementById('caption-all').value;
   const hashAll=document.getElementById('hashtags-all').value;
-
-  const times={}, captions={}, hashtags={};
+  const times={},captions={},hashtags={};
   S.selPlats.forEach(pid=>{
     const tEl=document.getElementById('tm-'+pid);
     times[pid]=tEl?tEl.value:PLATS.find(p=>p.id===pid).time;
     captions[pid]=isCustom?(document.getElementById('cap-'+pid)?.value||captionAll):captionAll;
     hashtags[pid]=isCustom?(document.getElementById('hash-'+pid)?.value||hashAll):hashAll;
   });
-
-  const post={
-    id: Date.now().toString(),
-    caption: captionAll||(captions[S.selPlats[0]]||''),
-    hashtags: hashAll||(hashtags[S.selPlats[0]]||''),
-    captions, hashtags,
-    platforms:[...S.selPlats],
-    date, times,
-    status:'scheduled',
-    thumb:S.thumbDataUrl||null,
-    videoName:S.videoFile.name,
-    uploadedAt:new Date().toISOString()
-  };
-
-  S.posts.push(post); save();
-
-  if(S.webhookUrl) {
-    await sendToMake(post);
-  } else {
-    toast('Post saved! Configure webhook in Settings to auto-publish.','warning');
-    showScreen('calendar');
-  }
+  const post={id:Date.now().toString(),caption:captionAll||(captions[S.selPlats[0]]||''),hashtags:hashAll||(hashtags[S.selPlats[0]]||''),captions,hashtags,platforms:[...S.selPlats],date,times,status:'scheduled',thumb:S.thumbDataUrl||null,videoName:S.videoFile.name,uploadedAt:new Date().toISOString()};
+  S.posts.push(post);save();
+  await sendToN8n(post);
 }
 
-async function sendToMake(post) {
-  const box=document.getElementById('send-status');
-  const rows=document.getElementById('send-rows');
+async function sendToN8n(post){
+  const box=document.getElementById('send-status'),rows=document.getElementById('send-rows');
   box.style.display='block';
   document.getElementById('schedule-btn').disabled=true;
-
-  rows.innerHTML=post.platforms.map(pid=>{
-    const p=PLATS.find(x=>x.id===pid);
-    return `<div class="send-row"><span style="display:flex;align-items:center;gap:6px">${p.icon} ${p.name}</span><span class="sbadge sb-sending" id="sb-${pid}">Sending...</span></div>`;
-  }).join('');
-
-  const payload={
-    post_id: post.id,
-    date: post.date,
-    platforms: post.platforms,
-    times: post.times,
-    video_name: post.videoName,
-    has_thumbnail: !!post.thumb,
-    content: post.platforms.reduce((acc,pid)=>{ acc[pid]={caption:post.captions[pid]||post.caption, hashtags:post.hashtags[pid]||post.hashtags}; return acc; },{}),
-    sent_at: new Date().toISOString()
-  };
-
-  try {
-    const res=await fetch(S.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(res.ok||res.status===200) {
-      post.platforms.forEach(pid=>{ const el=document.getElementById('sb-'+pid); if(el){el.textContent='Sent ✓'; el.className='sbadge sb-sent';} });
-      toast('Post sent to Make.com ✓');
-      setTimeout(()=>{ showScreen('calendar'); document.getElementById('schedule-btn').disabled=false; }, 2000);
-    } else { throw new Error('HTTP '+res.status); }
-  } catch(err) {
-    post.platforms.forEach(pid=>{ const el=document.getElementById('sb-'+pid); if(el){el.textContent='Error'; el.className='sbadge sb-error';} });
-    toast('Webhook error: '+err.message+'. Post saved locally.','error');
+  rows.innerHTML=post.platforms.map(pid=>{const p=PLATS.find(x=>x.id===pid);return `<div class="send-row"><span style="display:flex;align-items:center;gap:6px">${p.icon} ${p.name}</span><span class="sbadge sb-sending" id="sb-${pid}">Sending...</span></div>`;}).join('');
+  const payload={post_id:post.id,date:post.date,platforms:post.platforms,times:post.times,video_name:post.videoName,has_thumb:!!post.thumb,content:post.platforms.reduce((acc,pid)=>{acc[pid]={caption:post.captions[pid]||post.caption,hashtags:post.hashtags[pid]||post.hashtags};return acc;},{}),sent_at:new Date().toISOString()};
+  try{
+    const res=await fetch(getUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(res.ok||res.status===200){
+      post.platforms.forEach(pid=>{const el=document.getElementById('sb-'+pid);if(el){el.textContent='Sent ✓';el.className='sbadge sb-sent';}});
+      toast('✓ Post sent to n8n!');
+      setTimeout(()=>{showScreen('calendar');document.getElementById('schedule-btn').disabled=false;},2000);
+    }else{throw new Error('HTTP '+res.status);}
+  }catch(err){
+    post.platforms.forEach(pid=>{const el=document.getElementById('sb-'+pid);if(el){el.textContent='Error';el.className='sbadge sb-error';}});
+    toast('n8n error: '+err.message,'error');
     document.getElementById('schedule-btn').disabled=false;
   }
 }
 
-// ── CALENDAR ──────────────────────────────────────────────────────────────────
-function renderCal() {
-  const {calYear:y, calMonth:m}=S;
+function renderCal(){
+  const{calYear:y,calMonth:m}=S;
   document.getElementById('cal-label').textContent=MONTHS[m]+' '+y;
   const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const todayStr=new Date().toISOString().split('T')[0];
   let html=days.map(d=>`<div class="cal-header">${d}</div>`).join('');
-  const first=new Date(y,m,1).getDay();
-  const offset=first===0?6:first-1;
-  const dim=new Date(y,m+1,0).getDate();
-  const prev=new Date(y,m,0).getDate();
+  const first=new Date(y,m,1).getDay(),offset=first===0?6:first-1,dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
   let cells=[];
-  for(let i=offset-1;i>=0;i--) cells.push({d:prev-i,m:m-1,y,o:true});
-  for(let i=1;i<=dim;i++) cells.push({d:i,m,y,o:false});
-  while(cells.length<42) cells.push({d:cells.length-dim-offset+1,m:m+1,y,o:true});
+  for(let i=offset-1;i>=0;i--)cells.push({d:prev-i,m:m-1,y,o:true});
+  for(let i=1;i<=dim;i++)cells.push({d:i,m,y,o:false});
+  while(cells.length<42)cells.push({d:cells.length-dim-offset+1,m:m+1,y,o:true});
   html+=cells.map(c=>{
     const ds=`${c.y}-${String(c.m+1).padStart(2,'0')}-${String(c.d).padStart(2,'0')}`;
     const isToday=!c.o&&ds===todayStr;
-    const evts=S.posts.filter(p=>p.date===ds).flatMap(p=>
-      p.platforms.map(pl=>`<div class="cal-event cal-event-${pl}" onclick="event.stopPropagation();openPostModal('${p.id}')">${PLATS.find(x=>x.id===pl)?.icon} ${esc((p.caption||pl).substring(0,12))}</div>`)
-    ).join('');
+    const evts=S.posts.filter(p=>p.date===ds).flatMap(p=>p.platforms.map(pl=>`<div class="cal-event cal-event-${pl}" onclick="event.stopPropagation();openPostModal('${p.id}')">${PLATS.find(x=>x.id===pl)?.icon} ${esc((p.caption||pl).substring(0,12))}</div>`)).join('');
     return `<div class="cal-day${c.o?' other-month':''}${isToday?' today':''}"><div class="day-num">${c.d}</div>${evts}</div>`;
   }).join('');
   document.getElementById('cal-grid').innerHTML=html;
 }
 
-function changeMonth(dir) {
-  S.calMonth+=dir;
-  if(S.calMonth>11){S.calMonth=0;S.calYear++;}
-  if(S.calMonth<0){S.calMonth=11;S.calYear--;}
-  renderCal();
-}
+function changeMonth(dir){S.calMonth+=dir;if(S.calMonth>11){S.calMonth=0;S.calYear++;}if(S.calMonth<0){S.calMonth=11;S.calYear--;}renderCal();}
 
-// ── LIBRARY ───────────────────────────────────────────────────────────────────
-function renderLib() {
+function renderLib(){
   const f=S.libFilter;
   let posts=[...S.posts].sort((a,b)=>new Date(b.uploadedAt)-new Date(a.uploadedAt));
-  if(['published','scheduled','draft'].includes(f)) posts=posts.filter(p=>p.status===f);
-  else if(['tiktok','instagram','youtube','facebook'].includes(f)) posts=posts.filter(p=>p.platforms.includes(f));
+  if(['published','scheduled','draft'].includes(f))posts=posts.filter(p=>p.status===f);
+  else if(['tiktok','instagram','youtube','facebook'].includes(f))posts=posts.filter(p=>p.platforms.includes(f));
   const g=document.getElementById('lib-grid');
-  g.innerHTML=posts.length?posts.map(p=>`
-    <div class="lib-card">
-      <div class="lib-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}<span class="lib-badge badge-${p.status}">${p.status}</span></div>
-      <div class="lib-info">
-        <div class="lib-title">${esc(p.caption.substring(0,38))||'Untitled'}</div>
-        <div class="lib-date">${fmtDate(p.date)}</div>
-        <div class="platform-pills" style="margin-bottom:8px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
-        <div class="lib-actions">
-          <button class="lib-btn" onclick="openPostModal('${p.id}')">View</button>
-          <button class="lib-btn republish" onclick="openRepublish('${p.id}')">↩ Republish</button>
-        </div>
-      </div>
-    </div>`).join('')
-  :`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📂</div><div class="empty-text">No posts here yet</div></div>`;
+  g.innerHTML=posts.length?posts.map(p=>`<div class="lib-card"><div class="lib-thumb">${p.thumb?`<img src="${p.thumb}">`:'▶'}<span class="lib-badge badge-${p.status}">${p.status}</span></div><div class="lib-info"><div class="lib-title">${esc(p.caption.substring(0,38))||'Untitled'}</div><div class="lib-date">${fmtDate(p.date)}</div><div class="platform-pills" style="margin-bottom:8px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div><div class="lib-actions"><button class="lib-btn" onclick="openPostModal('${p.id}')">View</button><button class="lib-btn republish" onclick="openRepublish('${p.id}')">↩ Republish</button></div></div></div>`).join(''):`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📂</div><div class="empty-text">No posts here yet</div></div>`;
 }
 
-function filterLib(f, btn) {
-  S.libFilter=f;
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderLib();
+function filterLib(f,btn){S.libFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderLib();}
+
+function renderSettings(){
+  const u=document.getElementById('active-url');if(u)u.textContent=getUrl();
+  const b=document.getElementById('prod-btn');if(b)b.textContent=S.useProd?'✓ Using Production URL':'🚀 Switch to Production URL';
 }
 
-// ── SETTINGS ──────────────────────────────────────────────────────────────────
-function renderSettings() {
-  const inp=document.getElementById('webhook-input');
-  if(inp) inp.value=S.webhookUrl||'';
-  updateWsStatus();
+async function testN8n(){
+  const r=document.getElementById('test-result');r.textContent='Sending test...';r.style.color='var(--text3)';
+  try{
+    const res=await fetch(getUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,source:'The Rebuilt Self Publisher',timestamp:new Date().toISOString()})});
+    if(res.ok||res.status===200){r.textContent='✓ n8n received the test! Go check your n8n workflow — the data should appear in the webhook node.';r.style.color='var(--success)';}
+    else{r.textContent='✗ Error '+res.status+' — make sure n8n is running and the workflow is open and listening.';r.style.color='#ef4444';}
+  }catch(e){r.textContent='✗ '+e.message+' — is n8n running on Railway?';r.style.color='#ef4444';}
 }
 
-function saveWebhook() {
-  const v=document.getElementById('webhook-input').value.trim();
-  if(v&&!v.startsWith('https://')) { toast('URL must start with https://','warning'); return; }
-  S.webhookUrl=v; save(); updateWsStatus(); renderSidebar();
-  toast(v?'Webhook saved! ✓':'Webhook cleared');
+function switchToProd(){
+  if(S.useProd){toast('Already on production URL','warning');return;}
+  if(!confirm('Switch to production URL? Only do this after activating your n8n workflow (the Activate toggle must be ON in n8n).'))return;
+  S.useProd=true;save();renderSettings();
+  document.getElementById('prod-msg').textContent='✓ Now using production URL — posts will fire automatically 24/7';
+  document.getElementById('prod-msg').style.color='var(--success)';
+  toast('✓ Switched to production n8n URL');
 }
 
-function updateWsStatus() {
-  const dot=document.getElementById('ws-dot'), txt=document.getElementById('ws-text');
-  if(!dot||!txt) return;
-  if(S.webhookUrl){ dot.classList.add('on'); txt.style.color='var(--success)'; txt.textContent='Webhook configured ✓'; }
-  else { dot.classList.remove('on'); txt.style.color='var(--text3)'; txt.textContent='No webhook configured'; }
-}
-
-async function testWebhook() {
-  if(!S.webhookUrl){ toast('Save a webhook URL first','warning'); return; }
-  const r=document.getElementById('test-result');
-  r.textContent='Sending...'; r.style.color='var(--text3)';
-  try {
-    const res=await fetch(S.webhookUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,source:'The Rebuilt Self Publisher',timestamp:new Date().toISOString()})});
-    if(res.ok||res.status===200){ r.textContent='✓ Make.com received the test payload successfully'; r.style.color='var(--success)'; }
-    else { r.textContent='✗ Error '+res.status+' — check your webhook URL'; r.style.color='#ef4444'; }
-  } catch(e){ r.textContent='✗ '+e.message; r.style.color='#ef4444'; }
-}
-
-// ── MODALS ────────────────────────────────────────────────────────────────────
-function openPostModal(id) {
-  const p=S.posts.find(x=>x.id===id); if(!p) return;
+function openPostModal(id){
+  const p=S.posts.find(x=>x.id===id);if(!p)return;
   document.getElementById('modal-title').textContent='Post Details';
-  document.getElementById('modal-body').innerHTML=`
-    ${p.thumb?`<img src="${p.thumb}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:14px">`:`<div style="height:80px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px">▶</div>`}
-    <div class="platform-pills" style="margin-bottom:12px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
-    <label style="margin-top:0">Caption</label>
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px">${esc(p.caption)||'<span style="color:var(--text3)">No caption</span>'}</div>
-    <label>Hashtags</label>
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--accent);margin-bottom:14px">${esc(p.hashtags)||'<span style="color:var(--text3)">No hashtags</span>'}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Date</div><div style="font-size:13px">${fmtDate(p.date)}</div></div>
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Status</div><div style="font-size:13px">${p.status}</div></div>
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn-secondary" style="flex:1" onclick="deletePost('${p.id}')">🗑 Delete</button>
-      <button class="btn-primary" style="flex:1;margin-top:0" onclick="closeModal();openRepublish('${p.id}')">↩ Republish</button>
-    </div>
-    ${p.status==='scheduled'?`<button class="btn-secondary" style="width:100%;margin-top:8px" onclick="markPub('${p.id}')">✓ Mark as Published</button>`:''}`;
+  document.getElementById('modal-body').innerHTML=`${p.thumb?`<img src="${p.thumb}" style="width:100%;height:140px;object-fit:cover;border-radius:8px;margin-bottom:14px">`:`<div style="height:80px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:14px">▶</div>`}<div class="platform-pills" style="margin-bottom:12px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div><label style="margin-top:0">Caption</label><div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px">${esc(p.caption)||'<span style="color:var(--text3)">No caption</span>'}</div><label>Hashtags</label><div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--accent);margin-bottom:14px">${esc(p.hashtags)||'<span style="color:var(--text3)">No hashtags</span>'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px"><div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Date</div><div style="font-size:13px">${fmtDate(p.date)}</div></div><div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">Status</div><div style="font-size:13px">${p.status}</div></div></div><div style="display:flex;gap:8px"><button class="btn-secondary" style="flex:1" onclick="deletePost('${p.id}')">🗑 Delete</button><button class="btn-primary" style="flex:1;margin-top:0" onclick="closeModal();openRepublish('${p.id}')">↩ Republish</button></div>${p.status==='scheduled'?`<button class="btn-secondary" style="width:100%;margin-top:8px" onclick="markPub('${p.id}')">✓ Mark as Published</button>`:''}`;
   document.getElementById('modal-overlay').style.display='flex';
 }
 
-function openRepublish(id) {
-  const p=S.posts.find(x=>x.id===id); if(!p) return;
+function openRepublish(id){
+  const p=S.posts.find(x=>x.id===id);if(!p)return;
   const today=new Date().toISOString().split('T')[0];
   document.getElementById('modal-title').textContent='Republish Post';
-  document.getElementById('modal-body').innerHTML=`
-    <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Same video, caption and platforms — just pick a new date and time.</p>
-    <div class="platform-pills" style="margin-bottom:14px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div>
-    <label>New Date</label>
-    <input type="date" id="r-date" min="${today}" value="${today}">
-    <div style="margin-top:12px;font-size:12px;color:var(--text2);margin-bottom:8px">Time per platform</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-      ${p.platforms.map(pid=>{ const pl=PLATS.find(x=>x.id===pid); return `<div class="time-row"><div class="time-plat" style="color:${pl.color}">${pl.icon} ${pl.name.split(' ')[0]}</div><input class="time-input" type="time" id="rt-${pid}" value="${p.times[pid]||pl.time}"></div>`; }).join('')}
-    </div>
-    <button class="btn-primary" onclick="confirmRepublish('${id}')">Schedule Republish</button>`;
+  document.getElementById('modal-body').innerHTML=`<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">Same video, caption and platforms — just pick a new date and time.</p><div class="platform-pills" style="margin-bottom:14px">${p.platforms.map(pl=>`<span class="pill pill-${pl}">${pl}</span>`).join('')}</div><label>New Date</label><input type="date" id="r-date" min="${today}" value="${today}"><div style="margin-top:12px;font-size:12px;color:var(--text2);margin-bottom:8px">Time per platform</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">${p.platforms.map(pid=>{const pl=PLATS.find(x=>x.id===pid);return `<div class="time-row"><div class="time-plat" style="color:${pl.color}">${pl.icon} ${pl.name.split(' ')[0]}</div><input class="time-input" type="time" id="rt-${pid}" value="${p.times[pid]||pl.time}"></div>`;}).join('')}</div><button class="btn-primary" onclick="confirmRepublish('${id}')">Schedule Republish</button>`;
   document.getElementById('modal-overlay').style.display='flex';
 }
 
-function confirmRepublish(origId) {
-  const orig=S.posts.find(p=>p.id===origId); if(!orig) return;
-  const date=document.getElementById('r-date').value;
-  if(!date){ toast('Pick a date','warning'); return; }
-  const times={};
-  orig.platforms.forEach(pid=>{ const el=document.getElementById('rt-'+pid); times[pid]=el?el.value:orig.times[pid]; });
-  const np={...orig, id:Date.now().toString(), date, times, status:'scheduled', uploadedAt:new Date().toISOString()};
-  S.posts.push(np); save(); closeModal();
+function confirmRepublish(origId){
+  const orig=S.posts.find(p=>p.id===origId);if(!orig)return;
+  const date=document.getElementById('r-date').value;if(!date){toast('Pick a date','warning');return;}
+  const times={};orig.platforms.forEach(pid=>{const el=document.getElementById('rt-'+pid);times[pid]=el?el.value:orig.times[pid];});
+  const np={...orig,id:Date.now().toString(),date,times,status:'scheduled',uploadedAt:new Date().toISOString()};
+  S.posts.push(np);save();closeModal();
   toast('Republished for '+fmtDate(date)+'!');
-  if(S.webhookUrl) sendToMake(np);
-  showScreen('calendar');
+  sendToN8n(np);showScreen('calendar');
 }
 
-function markPub(id) {
-  const p=S.posts.find(x=>x.id===id);
-  if(p){p.status='published';save();}
-  closeModal(); renderDash(); toast('Marked as published!');
-}
+function markPub(id){const p=S.posts.find(x=>x.id===id);if(p){p.status='published';save();}closeModal();renderDash();toast('Marked as published!');}
+function deletePost(id){if(!confirm('Delete this post?'))return;S.posts=S.posts.filter(p=>p.id!==id);save();closeModal();renderDash();toast('Post deleted');}
+function closeModal(){document.getElementById('modal-overlay').style.display='none';}
+function fmtDate(str){if(!str)return '';return new Date(str+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-function deletePost(id) {
-  if(!confirm('Delete this post?')) return;
-  S.posts=S.posts.filter(p=>p.id!==id); save();
-  closeModal(); renderDash(); toast('Post deleted');
-}
-
-function closeModal() { document.getElementById('modal-overlay').style.display='none'; }
-
-// ── HELPERS ───────────────────────────────────────────────────────────────────
-function fmtDate(str) {
-  if(!str) return '';
-  return new Date(str+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-}
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── DEMO DATA ─────────────────────────────────────────────────────────────────
-function seedDemo() {
-  if(S.posts.length) return;
+function seedDemo(){
+  if(S.posts.length)return;
   const today=new Date();
-  const add=(n)=>{ const d=new Date(today); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; };
+  const add=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];};
   S.posts=[
     {id:'d1',caption:'Morning mindset unlocked 🔓 The rebuilt self starts now',hashtags:'#therebuiltself #motivation',captions:{},hashtags:{},platforms:['tiktok','instagram'],date:add(1),times:{tiktok:'07:00',instagram:'12:00'},status:'scheduled',thumb:null,videoName:'demo.mp4',uploadedAt:today.toISOString()},
     {id:'d2',caption:'5 habits that changed my life completely',hashtags:'#growth #habits #therebuiltself',captions:{},hashtags:{},platforms:['instagram','youtube','facebook'],date:add(4),times:{instagram:'12:00',youtube:'13:00',facebook:'12:00'},status:'scheduled',thumb:null,videoName:'demo2.mp4',uploadedAt:today.toISOString()},
     {id:'d3',caption:'The only way out is through. Keep going.',hashtags:'#therebuiltself #resilience',captions:{},hashtags:{},platforms:['tiktok','instagram','youtube','facebook'],date:add(-5),times:{tiktok:'19:00',instagram:'19:00',youtube:'20:00',facebook:'19:00'},status:'published',thumb:null,videoName:'demo3.mp4',uploadedAt:add(-5)+'T10:00:00Z'},
-  ];
-  save();
+  ];save();
 }
 
-// ── BOOT ──────────────────────────────────────────────────────────────────────
-load();
-seedDemo();
-renderSidebar();
-renderDash();
+load();seedDemo();renderSidebar();renderDash();
 </script>
 </body>
 </html>
